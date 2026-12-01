@@ -16,11 +16,11 @@ logging = get_logger("lubw_client.fetch_and_publish_lubw_hourly.py")
 
 
 def main(mqtt_client: MQTTClient, station_components):
-    end_time_str, start_time_str = get_timestamps_with_offset()
+    date_from, date_to, time_from, time_to = get_timestamps_with_offset()
 
-    for station in station_components:
+    for station, components in station_components.items():
         station_data = fetch_station_data(
-            station, station_components[station], start_time_str, end_time_str
+            station, components, date_from, date_to, time_from, time_to
         )
 
         if station_data is None:

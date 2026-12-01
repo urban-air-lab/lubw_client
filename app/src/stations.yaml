@@ -1,15 +1,17 @@
 DEBW015:
-  - 'PM10'
-  - 'PM2.5'
-  - 'NO'
-  - 'NO2'
-  - 'O3'
-  - 'TEMP'
-  - 'RLF'
-  - 'NSCH'
-  - 'STRG'
-  - 'WIV'
-  - 'WIR'
+  PM10:
+    component: 1
+    scope: 2
+  PM2.5:
+    component: 9
+    scope: 2
+  O3:
+    component: 3
+    scope: 2
+  NO2:
+    component: 5
+    scope: 2
 DEBW152:
-  - 'NO2'
-  - 'CO'
+  NO2:
+    component: 5
+    scope: 2
