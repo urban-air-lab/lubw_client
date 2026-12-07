@@ -129,7 +129,7 @@ def _parse_end(value: str) -> str:
 def extract_data(station_data: dict, component: str, data: dict) -> None:
     """Sammelt einen Stoff in das breite Dict ein, Schluessel ist 'date end'."""
     hours_by_station = data.get("data") or {}
-    if not hours_by_station:          # gueltige Abfrage, aber keine Messwerte
+    if not hours_by_station:  # gueltige Abfrage, aber keine Messwerte
         return
 
     columns = data["indices"]["data"]["station id"]["date start"]
@@ -139,7 +139,7 @@ def extract_data(station_data: dict, component: str, data: dict) -> None:
     for hours in hours_by_station.values():
         for row in hours.values():
             value = row[i_value]
-            if value is None:          # z. B. 25.10.2026, 01:00
+            if value is None:  # z. B. 25.10.2026, 01:00
                 continue
             end = _parse_end(row[i_end])
             station_data.setdefault(end, {"datetime": end})[component] = float(value)
@@ -167,9 +167,9 @@ def convert_values(station_data: pd.DataFrame) -> pd.DataFrame:
 
 
 def convert_timestamps(station_dataframe: pd.DataFrame) -> pd.DataFrame:
-    station_dataframe["datetime"] = (
-        pd.to_datetime(station_dataframe["datetime"]).dt.tz_localize(MEZ)
-    )
+    station_dataframe["datetime"] = pd.to_datetime(
+        station_dataframe["datetime"]
+    ).dt.tz_localize(MEZ)
     utc = station_dataframe["datetime"].dt.tz_convert("UTC")
     station_dataframe["datetime_utc"] = utc.dt.strftime("%Y-%m-%dT%H:%M:%S")
     # Nicht astype("int64") // 10**9: pandas 3 speichert standardmaessig in
@@ -184,21 +184,19 @@ def convert_timestamps(station_dataframe: pd.DataFrame) -> pd.DataFrame:
 def _airquality_layout(data: dict) -> tuple[int, int, int, list[str]]:
     """Liest die Spaltenpositionen aus dem indices-Block der airquality-Antwort."""
     idx = data["indices"]["data"]["station id"]
-    top = idx["date start (CET)"]     # ["date end (CET)"]
-    fields = idx["date start"]        # {"1": "total index", "2": ..., "3": [...]}
+    top = idx["date start (CET)"]  # ["date end (CET)"]
+    fields = idx["date start"]  # {"1": "total index", "2": ..., "3": [...]}
 
     i_end = top.index("date end (CET)")
     i_total = next(int(k) for k, v in fields.items() if v == "total index")
-    i_comp, sub = next(
-        (int(k), v) for k, v in fields.items() if isinstance(v, list)
-    )
+    i_comp, sub = next((int(k), v) for k, v in fields.items() if isinstance(v, list))
     return i_end, i_total, i_comp, sub
 
 
 def extract_lqi_data(station_data: dict, components: dict, data: dict) -> None:
     """Mischt den LQI in die bereits gesammelten Messwerte (gleicher date-end-Key)."""
     hours_by_station = data.get("data") or {}
-    if not hours_by_station:          # gueltige Abfrage, aber keine Daten
+    if not hours_by_station:  # gueltige Abfrage, aber keine Daten
         return
 
     i_end, i_total, i_comp, sub = _airquality_layout(data)
@@ -217,9 +215,10 @@ def extract_lqi_data(station_data: dict, components: dict, data: dict) -> None:
                 if not isinstance(part, list):
                     continue
                 name = by_component.get(part[i_cid])
-                if name is None:      # Stoff, den diese Station nicht liefert
+                if name is None:  # Stoff, den diese Station nicht liefert
                     continue
                 entry[f"{name}_lqi"] = float(part[i_index])
+
 
 def to_publishable_records(station_dataframe: pd.DataFrame) -> list[dict]:
     station_dataframe = station_dataframe.copy()

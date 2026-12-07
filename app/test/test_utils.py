@@ -43,7 +43,9 @@ AIRQUALITY = {
         }
     },
     "data": {
-        "226": {"2026-11-28 00:00:00": ["2026-11-28 01:00:00", 2, 1, [1, 31, 2, "2.115"]]}
+        "226": {
+            "2026-11-28 00:00:00": ["2026-11-28 01:00:00", 2, 1, [1, 31, 2, "2.115"]]
+        }
     },
     "meta": {},
 }
@@ -59,7 +61,9 @@ def _base_url(monkeypatch):
 def _fake_get(url=None, params=None, **kwargs):
     response = Mock()
     response.status_code = 200
-    response.json.return_value = AIRQUALITY if url.endswith("/airquality/json") else MEASURES
+    response.json.return_value = (
+        AIRQUALITY if url.endswith("/airquality/json") else MEASURES
+    )
     return response
 
 
@@ -113,7 +117,10 @@ def test_fetch_station_data_empty(response_mock):
     response.json.return_value = {"data": {}, "indices": {}, "meta": {}}
     response_mock.return_value = response
 
-    assert fetch_station_data("DEBW015", COMPONENTS, "2026-11-28", "2026-11-28", 1, 1) is None
+    assert (
+        fetch_station_data("DEBW015", COMPONENTS, "2026-11-28", "2026-11-28", 1, 1)
+        is None
+    )
 
 
 def test_extract_data_hour_24():
@@ -142,9 +149,15 @@ def test_extract_lqi_data_ignores_unconfigured_components():
 
 @mock.patch("app.test.test_utils.requests.sessions.Session.get", side_effect=_fake_get)
 def test_get_lubw_data_success(_):
-    params = {"station": "DEBW015", "component": 1, "scope": 2,
-              "date_from": "2026-11-28", "date_to": "2026-11-28",
-              "time_from": 1, "time_to": 1}
+    params = {
+        "station": "DEBW015",
+        "component": 1,
+        "scope": 2,
+        "date_from": "2026-11-28",
+        "date_to": "2026-11-28",
+        "time_from": 1,
+        "time_to": 1,
+    }
     result = get_lubw_data(requests.Session(), "measures/json", params)
     assert result == MEASURES
 
