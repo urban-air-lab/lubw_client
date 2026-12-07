@@ -4,8 +4,6 @@ import pandas as pd
 from ual.logging import get_logger
 from ual.mqtt.mqtt_client import MQTTClient
 
-import time
-
 from app.src.utils import (
     convert_timestamps,
     convert_values,

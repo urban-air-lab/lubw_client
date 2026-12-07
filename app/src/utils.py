@@ -121,7 +121,7 @@ def _parse_end(value: str) -> str:
     """'2026-11-28 24:00:00' -> '2026-11-29 00:00:00'; pandas kennt keine Stunde 24."""
     day, time = value.split(" ", 1)
     if time.startswith("24:"):
-        next_day = datetime.strptime(day, "%Y-%m-%d") + timedelta(days=1)
+        next_day = datetime.strptime(day, "%Y-%m-%d").astimezone() + timedelta(days=1)
         return f"{next_day:%Y-%m-%d} 00:00:00"
     return value
 

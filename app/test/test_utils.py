@@ -1,12 +1,13 @@
 from datetime import datetime
 from unittest import mock
 from unittest.mock import Mock
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import pytest
 import requests
 
-import app.src.utils as utils
+from app.src import utils
 from app.src.utils import (
     convert_timestamps,
     extract_data,
@@ -66,9 +67,9 @@ def _fake_get(url=None, params=None, **kwargs):
 @pytest.mark.parametrize(
     "now,expected",
     [
-        (datetime(2026, 11, 30, 14, 15), ("2026-11-30", "2026-11-30", 12, 12)),
-        (datetime(2026, 11, 30, 2, 15), ("2026-11-29", "2026-11-29", 24, 24)),
-        (datetime(2026, 11, 30, 3, 5), ("2026-11-30", "2026-11-30", 1, 1)),
+        (datetime(2026, 11, 30, 14, 15, tzinfo=ZoneInfo("Europe/Berlin")), ("2026-11-30", "2026-11-30", 12, 12)),
+        (datetime(2026, 11, 30, 2, 15, tzinfo=ZoneInfo("Europe/Berlin")), ("2026-11-29", "2026-11-29", 24, 24)),
+        (datetime(2026, 11, 30, 3, 5, tzinfo=ZoneInfo("Europe/Berlin")), ("2026-11-30", "2026-11-30", 1, 1)),
     ],
 )
 def test_timestamp_end_of_hour(monkeypatch, now, expected):
