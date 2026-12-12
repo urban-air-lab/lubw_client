@@ -9,15 +9,29 @@ from app.src.utils import (
     convert_values,
     fetch_station_data,
     get_config,
+    to_publishable_records,
 )
+
+
+def to_api_window(start: pd.Timestamp, end: pd.Timestamp) -> tuple[str, str, int, int]:
+    """Fenster aus Stundenanfaengen -> v4-Parameter.
+
+    v4 adressiert eine Stunde ueber ihr Ende, d.h. Stundenanfang h -> time = h + 1.
+    Voraussetzung: die Timestamps liegen bereits auf der MEZ-Achse (+01:00).
+    """
+    return (
+        start.strftime("%Y-%m-%d"),
+        end.strftime("%Y-%m-%d"),
+        start.hour + 1,
+        end.hour + 1,
+    )
 
 
 def main(mqtt_client: MQTTClient) -> None:
     logging = get_logger("lubw_client.fetch_and_publish_lubw_custom.py")
 
-    # date format '%Y-%m-%dT%H:%M:%S' -> '2025-05-10T00:00:00+01:00'
-    start_time_str = "2026-02-11T00:00:00+01:00"
-    end_time_str = "2026-02-22T07:00:00+01:00"
+    start_time_str = "2026-11-20T00:00:00+01:00"
+    end_time_str = "2026-12-01T07:00:00+01:00"
     date_range = pd.date_range(start=start_time_str, end=end_time_str, freq="h")
     station_components = get_config("./stations.yaml")
 
@@ -29,9 +43,10 @@ def main(mqtt_client: MQTTClient) -> None:
     logging.info(f"start fetching lubw data from {start_time_str} to {end_time_str}")
 
     for chunk in chunks:
-        for station in station_components:
+        date_from, date_to, time_from, time_to = to_api_window(chunk[0], chunk[-1])
+        for station, components in station_components.items():
             station_data = fetch_station_data(
-                station, station_components[station], chunk[0], chunk[-1]
+                station, components, date_from, date_to, time_from, time_to
             )
 
             if station_data is None:
@@ -40,13 +55,11 @@ def main(mqtt_client: MQTTClient) -> None:
 
             station_data = convert_timestamps(station_data)
             station_data = convert_values(station_data)
-            station_data["datetime"] = station_data["datetime"].astype(str)
-            station_data = station_data.to_dict(orient="records")
-            for element in station_data:
+            for element in to_publishable_records(station_data):
                 mqtt_client.publish_data(element, f"sensors/lubw-hour/{station}")
-        mqtt_client.stop()
 
-    logging.info("Finished fetching data")
+    mqtt_client.stop()
+    logging.info("Finished data")
 
 
 if __name__ == "__main__":
